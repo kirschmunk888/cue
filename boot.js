@@ -89,8 +89,21 @@
   if(!standalone)set('scan','Сканировать ключ в браузере');
   status(message)
  }
- async function persist(rec,k){
-  await access({rec,k});saved=true;
+ const importDeviceKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ async function persist(rec,k,initialBytes){
+  const existing=initialBytes?null:await access();
+  // Some iOS versions reject CryptoKey in IndexedDB. In that case keep the key
+  // bytes inside this installation's local database, never in the URL or cookies.
+  if(existing?.localBytes){
+   await access({rec,localBytes:existing.localBytes})
+  }else{
+   try{await access({rec,k})}
+   catch(e){
+    if(!initialBytes||e.name!=='DataCloneError')throw e;
+    await access({rec,localBytes:initialBytes.slice()})
+   }
+  }
+  saved=true;
   try{navigator.storage?.persist?.().catch(()=>{})}catch{}
  }
  async function pair(input){
@@ -101,11 +114,10 @@
   el('useKey').disabled=el('scan').disabled=true;
   try{
    const raw=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
-   const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-   raw.fill(0);
+   const k=await importDeviceKey(raw);
    const rec=await fetchRecord();
    const show=await unpack(rec,k);
-   try{await persist(rec,k)}catch{saved=false}
+   try{await persist(rec,k,raw)}catch{saved=false}finally{raw.fill(0)}
    key=k;view(show);syncMessage('Установлен последний выпуск.','ready');
    if(!saved)reader.notice('Для офлайн-запуска нужно разрешить хранение данных.',6000)
   }catch(e){
@@ -190,8 +202,9 @@
    db=await openDB();
    const stored=await access();
    if(!stored){welcome();return}
-   const show=await unpack(stored.rec,stored.k);
-   key=stored.k;saved=true;view(show);update()
+   key=stored.k||await importDeviceKey(stored.localBytes);
+   const show=await unpack(stored.rec,key);
+   saved=true;view(show);update()
   }catch{welcome('Не удалось открыть локальную копию. Подключи устройство повторно.')}
  }
  start();

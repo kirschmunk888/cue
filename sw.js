@@ -1,5 +1,5 @@
 const base=self.registration.scope;
-const prefix='cue-assets:'+base+':', cacheName=prefix+'266492c37ee0ed1e';
+const prefix='cue-assets:'+base+':', cacheName=prefix+'cd0b520058a662dc';
 const assets=["index.html","app.js","boot.js","style.css","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","qr.js"].map(x=>new URL(x,base).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheName);
