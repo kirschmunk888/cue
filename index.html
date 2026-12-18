@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob: 'self'; worker-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cue">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<title>Cue · Суфлёр</title>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="prev-icon" viewBox="0 0 24 24"><path d="M5 5v14"/><path class="solid" d="M19 5a1 1 0 0 0-1.6-.8l-10 7a1 1 0 0 0 0 1.6l10 7a1 1 0 0 0 1.6-.8Z"/></symbol>
+<symbol id="mirror-icon" viewBox="0 0 24 24"><path d="M12 2.5v19M8.6 5 2 18.5h6.6zM15.4 5 22 18.5h-6.6z"/></symbol>
+<symbol id="restart-icon" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.4 8.6"/></symbol>
+<symbol id="play-icon" viewBox="0 0 24 24"><path class="solid" d="M6 4.7a1.6 1.6 0 0 1 2.5-1.4l12 7.3a1.6 1.6 0 0 1 0 2.8l-12 7.3A1.6 1.6 0 0 1 6 19.3Z"/></symbol>
+<symbol id="full-icon" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="plus-icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus-icon" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="type-icon" viewBox="0 0 24 24"><path d="m1 19 6-14 6 14m-9.5-5h7M16 11c0-2 6.5-3 6.5 1v7m0-5.8c-2.8 0-7.5.2-7.5 3.2 0 4 6.5 3.1 7.5-.6"/></symbol>
+</defs></svg>
+<section id="pair">
+ <div class="pairInner">
+  <div class="logo"><img width="40" height="40" alt="" src="./icon-180.png">Cue</div>
+  <div id="intro">
+   <h1 id="headline">Открываем суфлёр</h1>
+   <p id="lead" aria-live="polite">Проверяем сохранённый выпуск.</p>
+   <div id="linkControls" hidden>
+    <div id="install"><p>В Safari нажми «Поделиться» и выбери «На экран Домой». Затем открой Cue с новой иконки и отсканируй второй код с Mac.</p></div>
+    <button id="scan" class="primary">Сканировать ключ</button>
+    <button id="manual" class="bare">Ввести ключ вручную</button>
+    <div id="manualInput" hidden>
+     <input id="pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ключ" placeholder="Ключ с Mac">
+     <button id="useKey" class="primary">Открыть выпуск</button>
+    </div>
+    <p id="pairStatus" role="status"></p>
+   </div>
+  </div>
+  <div id="lens" hidden>
+   <video id="finder" playsinline muted></video>
+   <p>Наведи камеру на второй QR-код</p>
+   <button id="cancelScan">Отмена</button>
+  </div>
+ </div>
+</section>
+<div id="app" hidden>
+<header>
+ <div class="normal bar">
+  <button id="brand" title="Выпуск и обновления" aria-label="Выпуск и обновления" aria-haspopup="dialog"><img width="34" height="34" alt="" src="./icon-180.png"><strong id="topic"></strong><span id="counter"></span><i id="dot"></i></button>
+  <div id="steps" aria-label="Перейти к слайду"></div>
+  <div class="controls">
+   <button id="remote" aria-haspopup="dialog" aria-controls="remotePanel"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="4"/><circle cx="12" cy="8" r="2.4"/><path d="M10 14h.1m3.9 0h.1M10 17h.1m3.9 0h.1"/></svg><span>Пульт</span></button>
+   <button id="mirror" aria-label="Зеркало" aria-pressed="false" title="Отразить текст"><svg><use href="#mirror-icon"/></svg><span>Зеркало</span></button>
+   <button id="type" aria-label="Текст" title="Настроить текст"><svg><use href="#type-icon"/></svg><span>Текст</span></button>
+   <button id="full" class="square" title="На весь экран" aria-label="На весь экран" hidden><svg><use href="#full-icon"/></svg></button>
+  </div>
+ </div>
+ <div class="editing bar">
+  <div id="params" class="controls"><button data-param="size">Размер</button><button data-param="width">Ширина</button><button data-param="leading">Интервал</button></div>
+  <div class="controls"><button id="defaults" class="bare" aria-label="Сбросить настройки текста" title="Сбросить настройки текста"><svg><use href="#restart-icon"/></svg><span>Сбросить</span></button><button id="done">Готово</button></div>
+ </div>
+</header>
+<main id="stage" role="group" aria-label="Суфлёр">
+ <div id="box"><div id="words" lang="en" dir="ltr"></div></div>
+</main>
+<footer>
+ <div class="normal bar">
+  <button id="reset" class="square" aria-label="К началу записи" title="К началу записи"><svg><use href="#restart-icon"/></svg></button>
+  <div id="transport" class="controls">
+   <button id="prev" class="square" aria-label="Назад"><svg><use href="#prev-icon"/></svg></button>
+   <span id="silent" hidden>Без озвучки</span><button id="play"><svg><use href="#play-icon"/></svg><span id="playText">С озвучкой</span></button>
+   <button id="next" class="square" aria-label="Вперёд"><svg style="transform:scaleX(-1)"><use href="#prev-icon"/></svg></button>
+  </div>
+  <span id="clock"><b>0:00</b><span></span></span>
+ </div>
+ <div class="editing bar">
+  <button id="less" class="square" aria-label="Уменьшить"><svg><use href="#minus-icon"/></svg></button>
+  <input id="slider" type="range" min="50" max="200" value="100" step="1" aria-label="Размер">
+  <button id="more" class="square" aria-label="Увеличить"><svg><use href="#plus-icon"/></svg></button>
+  <output id="value" for="slider">100%</output>
+  <button id="fit" title="Подобрать шрифт для всех слайдов">Вписать</button>
+ </div>
+</footer>
+<div id="parts" hidden></div>
+<button id="pause" aria-label="Приостановить чтение" hidden></button>
+<div role="status" id="notice" hidden></div>
+</div>
+<dialog id="remotePanel" aria-labelledby="rcTitle">
+ <div class="rcHead"><h2 id="rcTitle">Пульт</h2><button id="rcReset" class="bare">Сбросить</button><button id="rcDone">Готово</button></div>
+ <div id="rcStatus" role="status" aria-live="polite">Нажми кнопку на пульте для проверки</div>
+ <div id="rcBinds">
+  <button data-rc="prev">Назад <kbd></kbd></button>
+  <button data-rc="next">Вперёд <kbd></kbd></button>
+  <button data-rc="play">Пуск / пауза <kbd></kbd></button>
+  <button data-rc="replay">Повтор фразы <kbd></kbd></button>
+ </div>
+ <p>Чтобы назначить кнопку, коснись действия и нажми кнопку на пульте.</p>
+ <details id="rcHelp"><summary>Пульт не отвечает?</summary><p>Проверь подключение в настройках Bluetooth на этом iPhone. Если у тебя BLE-M3, зажми две центральные кнопки до мигания синего индикатора. В нужном режиме кнопки печатают цифры в «Заметках».</p></details>
+</dialog>
+<dialog id="issue" aria-labelledby="issueName">
+ <div class="rcHead"><span class="overline">Выпуск</span><button id="closeIssue">Готово</button></div>
+ <h2 id="issueName"></h2>
+ <p id="info"></p>
+ <p id="availability" role="status"></p>
+ <p id="syncState" role="status"></p>
+ <button id="checkNow" class="primary">Проверить обновления</button>
+</dialog>
+<audio id="sound" preload="auto" playsinline></audio>
+<script src="./qr.js"></script><script src="./app.js"></script><script src="./boot.js"></script></body></html>
